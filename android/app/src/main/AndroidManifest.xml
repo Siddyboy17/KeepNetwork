@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Core Permissions (Required for Network & Ads) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Notifications (Runtime request on Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Required for exact-time local notification scheduling (Android 12+) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <!-- Fallback: allows inexact alarms when exact is denied -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:theme="@style/AppTheme"
+        android:usesCleartextTraffic="false"
+        android:hardwareAccelerated="true"
+        android:roundIcon="@mipmap/ic_launcher_round">
+
+        <!-- AdMob App ID Initialization (Required for Ads) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-6392794155176236~5451593994"/>
+
+        <!-- ──────────────────────────────────────────────────────
+             MAIN ACTIVITY
+             singleTop: tapping a notification while app is open
+             does NOT create a second Activity instance.
+             ────────────────────────────────────────────────────── -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/AppTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+
+            <!-- Capacitor origin -->
+            <meta-data android:name="io.capacitor.ContentValues.ORIGIN" android:value="http://localhost" />
+
+            <!-- Standard launcher intent -->
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Deep-link intent filter: handles the tap on a local notification.
+                 Capacitor LocalNotifications fires an Intent with this action
+                 when the user taps a scheduled notification.
+                 Result: the app opens (or comes to foreground) automatically. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="keepnetwork" android:host="open" />
+            </intent-filter>
+        </activity>
+
+        <!-- ──────────────────────────────────────────────────────
+             CAPACITOR LOCAL NOTIFICATIONS RECEIVERS
+             These are declared by the plugin but listed here
+             explicitly so the manifest merger is unambiguous.
+             ────────────────────────────────────────────────────── -->
+
+        <!-- Fires scheduled notifications when device boots (rescheduling) -->
+        <receiver
+            android:name="com.capacitorjs.plugins.localnotifications.LocalNotificationRestoreReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Delivers a notification that was scheduled to fire -->
+        <receiver
+            android:name="com.capacitorjs.plugins.localnotifications.TimedNotificationPublisher"
+            android:exported="false" />
+
+        <!-- Handles dismiss / action button taps on the notification -->
+        <receiver
+            android:name="com.capacitorjs.plugins.localnotifications.NotificationDismissHandler"
+            android:exported="false" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.FileProvider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
+    </application>
+
+    <!-- Query Google Play Services for Ads (Optional but Recommended) -->
+    <queries>
+        <package android:name="com.android.vending" />
+        <package android:name="com.google.android.gms" />
+    </queries>
+</manifest>
